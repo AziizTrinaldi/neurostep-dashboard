@@ -129,7 +129,7 @@ function bagianKemajuan(data) {
 function halamanPasien(p) {
   return `
     ${kepalaPasien(p, "ringkasan")}
-    <main class="lembar">
+    <main class="lembar"><div class="dalam">
       <p class="kesimpulan">${p.kesimpulan}</p>
       <div class="isi">
         ${bagianBeban(p.beban)}
@@ -138,5 +138,5 @@ function halamanPasien(p) {
           ${bagianKemajuan(p.kecepatan)}
         </section>
       </div>
-    </main>`;
+    </div></main>`;
 }

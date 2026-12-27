@@ -158,6 +158,24 @@ button.utama:hover { background: #5E3D2F; }
 .grafik .sesi:hover circle, .grafik .sesi:hover .angka,
 .grafik .awal .angka, .grafik .akhir .angka, .grafik .akhir circle { opacity: 1; }
 
+/* Transisi antar halaman. Sekali jalan, sekitar sepertiga detik. */
+h1 { width: fit-content; }
+.pasien h1 { view-transition-name: nama; }
+.lembar { view-transition-name: lembar; }
+.dalam { view-transition-name: isi; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+::view-transition-old(lembar), ::view-transition-new(lembar) { height: 100%; }
+::view-transition-old(isi), ::view-transition-new(isi) { height: auto; }
+::view-transition-old(isi) { animation: hilang .12s ease-in both; }
+::view-transition-new(isi) { animation: muncul .28s .06s cubic-bezier(.2, .7, .2, 1) both; }
+[data-arah="maju"] { --geser: 28px; }
+[data-arah="mundur"] { --geser: -28px; }
+[data-arah="diam"] { --geser: 0; }
+@keyframes hilang { to { opacity: 0; } }
+@keyframes muncul { from { opacity: 0; transform: translateX(var(--geser)); } }
+
 @media (max-width: 900px) {
   .pasien { display: block; }
   .isi { grid-template-columns: minmax(0, 1fr); gap: 36px; }

@@ -87,10 +87,10 @@ function bagianGerak(gerak) {
 function halamanSensor(p) {
   return `
     ${kepalaPasien(p, "sensor")}
-    <main class="lembar">
+    <main class="lembar"><div class="dalam">
       <div class="isi isi-sensor">
         ${bagianTekanan(p)}
         ${bagianGerak(p.gerak)}
       </div>
-    </main>`;
+    </div></main>`;
 }

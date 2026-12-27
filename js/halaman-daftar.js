@@ -22,7 +22,7 @@ function teksPerubahan(selisih) {
 function barisPasien(p) {
   return `
     <tr>
-      <th scope="row"><a href="#pasien/${p.id}">${p.nama}</a></th>
+      <th scope="row"><a href="#pasien/${p.id}"><span>${p.nama}</span></a></th>
       <td>${p.sisiLemah === "kiri" ? "Kiri" : "Kanan"}</td>
       <td>${p.tanggal}</td>
       <td>${angka(p.kecepatan[p.kecepatan.length - 1])} m/s</td>
@@ -47,7 +47,7 @@ function halamanDaftar() {
     : "Tidak ada pasien yang kecepatannya turun.";
   return `
     <h1 class="judul-halaman">Daftar pasien</h1>
-    <main class="lembar penuh">
+    <main class="lembar penuh"><div class="dalam">
       <p class="kesimpulan">${kesimpulan}</p>
       <table class="daftar">
         <thead><tr>
@@ -57,5 +57,5 @@ function halamanDaftar() {
         ${kelompok("Perlu diperhatikan", perlu, "perlu")}
         ${kelompok("Pasien lain", lain, "")}
       </table>
-    </main>`;
+    </div></main>`;
 }

@@ -66,7 +66,7 @@ function halamanLatihan(p) {
     : u.disetujui ? "Usulan latihan sudah disetujui." : "Usulan latihan belum disetujui.";
   return `
     ${kepalaPasien(p, "latihan")}
-    <main class="lembar">
+    <main class="lembar"><div class="dalam">
       <p class="kesimpulan" tabindex="-1">${judul}</p>
       <div class="isi" data-pasien="${p.id}">
         ${bagianTahap(p, isian ? isian.tahap : u.tahap, Boolean(isian))}
@@ -76,7 +76,7 @@ function halamanLatihan(p) {
           ${isian ? formLatihan() : daftarLatihan(u)}
         </section>
       </div>
-    </main>`;
+    </div></main>`;
 }
 
 // Simpan dulu yang sudah diketik sebelum halaman digambar ulang.
@@ -118,8 +118,12 @@ document.addEventListener("click", e => {
     USULAN[id] = { tahap: isian.tahap, latihan: terisi, disetujui: true };
     isian = null;
   }
-  tampilkan();
-  document.querySelector(fokus).focus();
+  const ganti = () => {
+    tampilkan();
+    document.querySelector(fokus).focus();
+  };
+  if (aksi === "tambah" || aksi === "hapus") ganti();
+  else gantiTampilan("diam", ganti);
 });
 
 // Mengganti tahap ikut mengganti usulan latihannya.
