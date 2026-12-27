@@ -86,7 +86,7 @@ function bagianKemajuan(data) {
 
   const sesi = data.map((nilai, i) => `
     <g class="sesi ${i === 0 ? "awal" : i === akhir ? "akhir" : ""}">
-      <rect class="area" x="${x(i) - jarak / 2}" y="28" width="${jarak}" height="126"/>
+      <rect class="area" x="${x(i) - jarak / 2}" y="28" width="${Math.min(jarak, 735 - x(i) + jarak / 2)}" height="126"/>
       <circle cx="${x(i)}" cy="${y(nilai)}" r="6"/>
       <text class="angka" x="${x(i)}" y="${y(nilai) - 12}" text-anchor="middle">${angka(nilai)}</text>
       <text x="${x(i)}" y="150" text-anchor="middle">${i === 0 || i === akhir ? "Sesi " : ""}${i + 1}</text>
