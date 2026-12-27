@@ -2,18 +2,22 @@
 // index.html             halaman pembuka
 // index.html#daftar      daftar pasien
 // index.html#pasien/1    halaman satu pasien, bisa ditambah /latihan atau /sensor
+// index.html#sesi        rekam sesi baru, bisa ditambah nomor pasien (#sesi/1)
 
 const HALAMAN = {
   beranda: { isi: halamanBeranda, pasang: pasangBeranda },
   daftar: { isi: halamanDaftar, pasang: pasangDaftar },
   ringkasan: { isi: halamanPasien, pasang: pasangPasien },
   latihan: { isi: halamanLatihan, pasang: pasangPasien },
-  sensor: { isi: halamanSensor, pasang: pasangPasien }
+  sensor: { isi: halamanSensor, pasang: pasangPasien },
+  sesi: { isi: halamanSesi, pasang: pasangSesi }
 };
 
 function bacaAlamat() {
   const [bagian, id, sub] = location.hash.slice(1).split("/");
-  const p = bagian === "pasien" && PASIEN.find(orang => orang.id === Number(id));
+  const pasien = PASIEN.find(orang => orang.id === Number(id));
+  if (bagian === "sesi") return { halaman: "sesi", pasien };
+  const p = bagian === "pasien" && pasien;
   if (p) return { p, halaman: sub === "latihan" || sub === "sensor" ? sub : "ringkasan" };
   return { halaman: bagian === "daftar" ? "daftar" : "beranda" };
 }
@@ -22,10 +26,11 @@ function tampilkan() {
   const alamat = bacaAlamat();
   const { p, halaman } = alamat;
   document.body.dataset.halaman = halaman;
-  document.getElementById("halaman").innerHTML = bilahAtas(halaman) + HALAMAN[halaman].isi(p);
+  document.getElementById("halaman").innerHTML = bilahAtas(alamat) + HALAMAN[halaman].isi(p);
   HALAMAN[halaman].pasang(p);
   tampilkanPanduan(alamat);
-  document.title = p ? `${p.nama}, NEUROSTEP` : halaman === "daftar" ? "Daftar pasien, NEUROSTEP" : "NEUROSTEP";
+  const judul = { daftar: "Daftar pasien, ", sesi: "Sesi baru, " };
+  document.title = `${p ? `${p.nama}, ` : judul[halaman] || ""}NEUROSTEP`;
 }
 
 // Mengganti tampilan dengan transisi singkat. arah: "maju", "mundur", atau "diam".
@@ -50,15 +55,17 @@ function tandai({ p, halaman }) {
   if (kecil) kecil.style.viewTransitionName = "panggung";
 }
 
-const URUTAN = ["beranda", "daftar", "ringkasan", "latihan", "sensor"];
+const URUTAN = ["beranda", "daftar", "sesi", "ringkasan", "latihan", "sensor"];
 let sekarang = bacaAlamat();
+mulaiSesi(sekarang);
 
 addEventListener("hashchange", () => {
   const sebelum = sekarang;
   sekarang = bacaAlamat();
   isian = null; // pindah halaman membatalkan perubahan yang belum disimpan
+  mulaiSesi(sekarang);
   const beda = URUTAN.indexOf(sekarang.halaman) - URUTAN.indexOf(sebelum.halaman)
-    || URUTAN_PASIEN.indexOf(sekarang.p) - URUTAN_PASIEN.indexOf(sebelum.p);
+    || urutanPasien().indexOf(sekarang.p) - urutanPasien().indexOf(sebelum.p);
   tandai(sekarang);
   gantiTampilan(beda < 0 ? "mundur" : "maju", () => {
     tampilkan();

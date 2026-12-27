@@ -8,10 +8,11 @@ function angka(nilai) {
 // Kerangka semua halaman milik satu pasien: nama dan tab di kiri, panggung beban di kanan.
 // lanjut: tautan langkah berikutnya, selalu di bawah panggung. Bisa kosong.
 function kerangkaPasien(p, aktif, isi, { titik, lanjut } = {}) {
-  const i = URUTAN_PASIEN.indexOf(p);
-  const n = URUTAN_PASIEN.length;
-  const sebelum = URUTAN_PASIEN[(i + n - 1) % n];
-  const sesudah = URUTAN_PASIEN[(i + 1) % n];
+  const urutan = urutanPasien();
+  const i = urutan.indexOf(p);
+  const n = urutan.length;
+  const sebelum = urutan[(i + n - 1) % n];
+  const sesudah = urutan[(i + 1) % n];
   const akhiran = aktif === "ringkasan" ? "" : `/${aktif}`;
   const tab = [["ringkasan", "Ringkasan", ""], ["latihan", "Latihan", "/latihan"], ["sensor", "Data sensor", "/sensor"]];
   return `
@@ -80,12 +81,12 @@ function bagianCaraBerjalan(p) {
 
 function bagianKemajuan(data) {
   const y = nilai => 128 - nilai * 88;
-  const jarak = 640 / (data.length - 1);
+  const jarak = 640 / Math.max(1, data.length - 1);
   const x = i => 58 + i * jarak;
   const akhir = data.length - 1;
 
   const sesi = data.map((nilai, i) => `
-    <g class="sesi ${i === 0 ? "awal" : i === akhir ? "akhir" : ""}">
+    <g class="sesi ${i === 0 ? "awal" : ""} ${i === akhir ? "akhir" : ""}">
       <rect class="area" x="${x(i) - jarak / 2}" y="28" width="${Math.min(jarak, 735 - x(i) + jarak / 2)}" height="126"/>
       <circle cx="${x(i)}" cy="${y(nilai)}" r="6"/>
       <text class="angka" x="${x(i)}" y="${y(nilai) - 12}" text-anchor="middle">${angka(nilai)}</text>

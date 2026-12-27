@@ -20,6 +20,7 @@
 /* Susunan dibuat untuk layar 1366 x 680, lalu semuanya membesar mengikuti layar yang lebih lebar. */
 html { font-size: clamp(16px, min(100vw / 1366, 100vh / 680) * 16, 28px); }
 * { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
 body { background: var(--peach); color: var(--tinta); font: 1rem/1.45 var(--huruf); }
 a { color: inherit; }
 ul, ol { list-style: none; padding: 0; }
@@ -49,6 +50,8 @@ button, .tombol a { font: inherit; color: inherit; cursor: pointer; }
 .bilah > a:hover, .bilah > button:hover { background: var(--peach-2); }
 .bilah > [aria-current] { font-weight: 650; }
 .bilah .merek { display: inline-flex; align-items: center; gap: 0.625rem; margin: 0 0.625rem 0 -0.875rem; font-weight: 700; letter-spacing: .01em; }
+.bilah .sesi-baru { padding: .5rem 1rem; background: var(--tinta); color: var(--kertas); font-weight: 600; white-space: nowrap; }
+.bilah .sesi-baru:hover { background: #5B382B; }
 .logo { width: 1.75rem; height: 1.75rem; }
 .contoh { margin-left: auto; font-size: 0.875rem; padding: 0.25rem 0.6875rem; border: 1.5px solid currentColor; border-radius: 0.375rem; white-space: nowrap; }
 .cari { position: relative; }
@@ -167,8 +170,8 @@ button, .tombol a { font: inherit; color: inherit; cursor: pointer; }
 .batang i i { display: block; height: 100%; background: var(--kiri); border-right: 2px solid var(--peach); }
 
 /* Halaman pasien */
-[data-halaman="ringkasan"], [data-halaman="latihan"], [data-halaman="sensor"] { --tepi: 3rem; }
-:is([data-halaman="ringkasan"], [data-halaman="latihan"], [data-halaman="sensor"]) .bilah { right: var(--panggung); padding-right: 3rem; }
+[data-halaman="ringkasan"], [data-halaman="latihan"], [data-halaman="sensor"], [data-halaman="sesi"] { --tepi: 3rem; }
+:is([data-halaman="ringkasan"], [data-halaman="latihan"], [data-halaman="sensor"], [data-halaman="sesi"]) .bilah { right: var(--panggung); padding-right: 3rem; }
 .belah { display: grid; grid-template-columns: minmax(0, 1fr) var(--panggung); min-height: 100vh; }
 .belah > .panggung { position: sticky; top: 0; height: 100vh; }
 .kolom { padding: 4.5rem 3rem 0.75rem var(--tepi); }
@@ -177,7 +180,7 @@ button, .tombol a { font: inherit; color: inherit; cursor: pointer; }
 .kembali { display: inline-block; color: var(--tinta-2); font-size: 0.9375rem; text-decoration: none; }
 .kembali:hover { color: var(--tinta); text-decoration: underline; }
 .judul { display: flex; align-items: center; gap: 0.625rem; }
-.judul h1 { font-size: 2.5rem; line-height: 1.15; white-space: nowrap; }
+.judul h1 { white-space: nowrap; }
 .judul p { flex: 1; margin-left: 0.75rem; font-size: 0.875rem; line-height: 1.35; }
 .pindah { display: grid; place-items: center; width: 2.625rem; height: 2.625rem; border-radius: 50%; background: var(--peach-2); transition: background .15s, transform .12s; }
 .pindah:hover { background: #FFC3A3; }
@@ -269,10 +272,66 @@ button, .tombol a { font: inherit; color: inherit; cursor: pointer; }
 .tambah { align-self: flex-start; margin-left: -0.625rem; }
 .pesan { font-weight: 600; }
 
+/* Sesi baru */
+.pasien h1 { font-size: 2.5rem; line-height: 1.15; }
+.pasien h1 span { margin-left: .9rem; color: var(--tinta-2); font-size: 1.5rem; font-weight: 500; letter-spacing: -.01em; }
+.langkah-sesi { display: flex; gap: 1.75rem; margin-top: .5rem; border-bottom: 1.5px solid var(--garis); color: var(--tinta-2); }
+.langkah-sesi li { position: relative; padding: .5625rem 0 .625rem; }
+.langkah-sesi button { padding: 0; border: 0; background: none; color: var(--tinta); }
+.langkah-sesi button:hover { text-decoration: underline; }
+.langkah-sesi [aria-current] { color: var(--tinta); font-weight: 650; }
+.langkah-sesi [aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: .25rem; border-radius: 2px; background: var(--tinta); view-transition-name: garis-tab; }
+button:disabled { opacity: .55; cursor: default; }
+button.lanjut { border: 0; cursor: pointer; }
+button.lanjut:disabled { opacity: 1; }
+.pilih-pasien button { position: relative; display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; align-items: center; width: 100%; height: 2.62rem; padding: 0; text-align: left; background: none; border: 0; border-top: 1.5px solid var(--garis); }
+.pilih-pasien li:first-child button { border-top: 0; }
+.pilih-pasien button:hover { background: var(--peach-2); box-shadow: -.75rem 0 var(--peach-2), .75rem 0 var(--peach-2); }
+.pilih-pasien b { font-weight: 650; }
+.pilih-pasien span { color: var(--tinta-2); }
+.pilih-pasien .ikon { position: absolute; right: 0; }
+.pasien-baru { margin-top: .75rem; padding: .85rem 1.25rem 1.1rem; border-radius: 1.5rem; background: var(--kertas); }
+.pasien-baru > div { display: flex; align-items: flex-end; gap: .9rem; margin-top: .5rem; }
+.pasien-baru label { flex: 1; font-size: .9375rem; }
+.pasien-baru .umur { flex: 0 0 5rem; }
+.pasien-baru label > input:not([type="radio"]) { display: block; width: 100%; height: 2.75rem; margin-top: .25rem; padding: 0 .875rem; font: inherit; font-size: 1rem; color: inherit; background: #fff; border: 1.5px solid #C08E74; border-radius: .875rem; }
+.pasien-baru fieldset { padding: 0; border: 0; }
+.pasien-baru legend { padding: 0; margin-bottom: .25rem; font-size: .9375rem; }
+.pasien-baru fieldset label { position: relative; display: inline-block; cursor: pointer; }
+.pasien-baru fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pasien-baru fieldset span { display: grid; place-items: center; height: 2.75rem; padding: 0 1.1rem; border-radius: .875rem; background: var(--jalur); font-size: 1rem; }
+.pasien-baru fieldset input:checked + span { background: var(--tinta); color: var(--kertas); font-weight: 650; }
+.pasien-baru fieldset input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.pasien-baru .utama { height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: 1.375rem; background: var(--tinta); color: var(--kertas); font-weight: 650; }
+.pasien-baru .utama:hover { background: #5B382B; }
+.pasang { counter-reset: pasang; flex: 1; display: flex; flex-direction: column; }
+.pasang li { counter-increment: pasang; flex: 1; max-height: 6rem; display: flex; align-items: center; gap: 1.25rem; border-top: 1.5px solid var(--garis); font-size: 1.1875rem; }
+.pasang li::before { content: counter(pasang); min-width: 1.6rem; font: 650 2.25rem/1 var(--huruf-besar); letter-spacing: -.03em; }
+.status-alat { font-weight: 600; color: var(--tinta-2); }
+.status-alat.tersambung { font-size: 1.1875rem; color: var(--tinta); }
+.panel-alat { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; padding-bottom: 3.5rem; background: #FFC9AC; }
+.panel-alat.besar { view-transition-name: panggung; }
+.panel-alat img { height: 70vh; }
+.polos .sisi p { display: none; }
+.periksa .titik { fill: #EBC4AE; r: 6; transition: fill .15s, r .2s var(--lembut); }
+.periksa .titik.menyala { fill: var(--tinta); r: 9; }
+.cek thead th:first-child { text-align: left; font-size: 1.125rem; font-weight: 650; color: var(--tinta); }
+.cek tbody :is(th, td) { height: 3.1rem; }
+.lampu { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--jalur); transition: background .15s; }
+.lampu.menyala { background: var(--tinta); }
+.lampu.menyala::after { content: ""; width: .7rem; height: .35rem; margin-top: -.15rem; border: solid var(--kertas); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.lampu.gagal { background: var(--kertas); box-shadow: 0 0 0 3px var(--tinta); }
+.lampu.gagal::after { content: "!"; font-weight: 700; font-style: normal; }
+.hitung-tekanan { display: flex; justify-content: space-between; padding: 1rem 0; border-top: 1.5px solid var(--garis); font-size: 1.125rem; }
+.hitung-tekanan > span { font-size: 1rem; }
+.rekaman { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.rekaman dt { font-size: 1.125rem; font-weight: 650; }
+.rekaman dd { margin: 0; font: 650 7.75rem/1.05 var(--huruf-besar); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+
 /* Panduan untuk pemakai pertama */
 /* Selalu di kanan atas, di tempat kosong, supaya tidak menutupi tombol. */
 #panduan:not([hidden]) { position: fixed; z-index: 10; top: 5.5rem; right: var(--tepi); display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 32.5rem; padding: 0.75rem 0.875rem 0.75rem 1.375rem; border-radius: 1.375rem; background: var(--tinta); color: var(--kertas); box-shadow: 0 0.625rem 1.875rem rgb(60 20 10 / .3); view-transition-name: panduan; }
-:is([data-halaman="ringkasan"], [data-halaman="latihan"], [data-halaman="sensor"]) #panduan { top: 1rem; right: 1.5rem; width: calc(var(--panggung) - 3rem); }
+:is([data-halaman="ringkasan"], [data-halaman="latihan"], [data-halaman="sensor"], [data-halaman="sesi"]) #panduan { top: 1rem; right: 1.5rem; width: calc(var(--panggung) - 3rem); }
 #panduan p { margin-top: 0.4375rem; line-height: 1.35; }
 #panduan b { font-weight: 650; }
 #panduan button { height: 2.25rem; padding: 0 1rem; border: 0; border-radius: 1.125rem; background: #5B382B; }
@@ -335,8 +394,11 @@ h1 { width: fit-content; }
   .bilah > a, .bilah > button { padding: 0.5rem 0.375rem; white-space: nowrap; }
   .bilah .merek { gap: 0.4375rem; margin: 0; padding-left: 0; font-size: 0.8125rem; }
   .contoh { font-size: 0.6875rem; padding: 3px 0.375rem; }
-  .cari { order: 1; width: 100%; margin-top: 0.25rem; }
-  .cari input, .cari ul { width: 100%; }
+  .cari { order: 1; flex: 1; margin-top: .25rem; }
+  .cari input { width: 100%; }
+  .cari ul { width: calc(100vw - 2rem); }
+  .bilah .sesi-baru { order: 2; margin: .25rem 0 0 .4rem; padding: .625rem .9rem; }
+  .bilah::before { content: ""; order: 1; width: 100%; }
 
   .pembuka { min-height: 0; }
   .pembuka > .dalam { padding: 1.5rem 1rem 2.25rem; }
@@ -370,6 +432,17 @@ h1 { width: fit-content; }
   .cara-berjalan thead td { display: none; }
   .cara-berjalan thead th:nth-child(n) { width: auto; }
   .cara-berjalan tbody td:nth-child(3) { grid-area: 2 / 1 / 3 / 4; padding: 0.5625rem 0 0; }
+  .pasien h1 span { display: block; margin: .1rem 0 0; font-size: 1.25rem; }
+  .langkah-sesi { gap: 1.1rem; }
+  .pilih-pasien button { grid-template-columns: 1.3fr 1fr; height: auto; padding: .7rem 1rem .7rem 0; }
+  .pilih-pasien span:nth-child(2) { display: none; }
+  .pasien-baru > div { flex-wrap: wrap; }
+  .pasien-baru label:first-child { flex: 1 0 100%; }
+  .pasien-baru .utama { flex: 1 0 100%; }
+  .pasang li { max-height: none; padding: .8rem 0; font-size: 1.0625rem; }
+  .panel-alat { position: relative; height: 30rem; }
+  .panel-alat img { height: 22rem; }
+  .rekaman dd { font-size: 4.25rem; }
   .grafik text { font-size: 24px; }
   .grafik .angka { font-size: 28px; }
   .grafik .nama-pita { display: none; }

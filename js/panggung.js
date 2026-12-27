@@ -95,6 +95,7 @@ function pasangPanggung(el, awal) {
     const kiri = Math.round(tengah);
     angkaSisi[0].textContent = kiri + "%";
     angkaSisi[1].textContent = 100 - kiri + "%";
+    if (el.classList.contains("periksa")) return; // titiknya diatur oleh pengecekan sensor
     [tengah, 100 - tengah].forEach((beban, s) => titik[s].forEach((t, i) => {
       const nilai = beban * BAGIAN_TITIK[i];
       t.setAttribute("r", 4 + nilai * 0.75);

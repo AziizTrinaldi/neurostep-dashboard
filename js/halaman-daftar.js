@@ -12,27 +12,32 @@ function ikon(nama) {
   return `<svg class="ikon" viewBox="0 0 12 12" aria-hidden="true"><path d="${IKON[nama]}"/></svg>`;
 }
 
-// Selisih kecepatan sesi terakhir dengan sesi sebelumnya, dalam m/s.
+// Selisih kecepatan sesi terakhir dengan sesi sebelumnya, dalam m/s. Kosong kalau baru satu sesi.
 function perubahan(p) {
+  if (p.kecepatan.length < 2) return null;
   const [sebelum, terakhir] = p.kecepatan.slice(-2);
   return Math.round((terakhir - sebelum) * 100) / 100;
 }
 
 // Aturan "perlu diperhatikan": hasil sesi terakhir menurun.
 function perluDiperhatikan(p) {
-  return perubahan(p) < 0;
+  return perubahan(p) !== null && perubahan(p) < 0;
 }
 
 // Urutan pasien di daftar. Dipakai juga oleh tombol pindah pasien.
-const URUTAN_PASIEN = [...PASIEN.filter(perluDiperhatikan), ...PASIEN.filter(p => !perluDiperhatikan(p))];
+function urutanPasien() {
+  return [...PASIEN.filter(perluDiperhatikan), ...PASIEN.filter(p => !perluDiperhatikan(p))];
+}
 
 // Pasien berikutnya yang usulan latihannya belum disetujui.
 function pasienBerikutnya(p) {
-  const i = URUTAN_PASIEN.indexOf(p);
-  return [...URUTAN_PASIEN.slice(i + 1), ...URUTAN_PASIEN.slice(0, i)].find(q => !USULAN[q.id].disetujui);
+  const urutan = urutanPasien();
+  const i = urutan.indexOf(p);
+  return [...urutan.slice(i + 1), ...urutan.slice(0, i)].find(q => !USULAN[q.id].disetujui);
 }
 
 function teksPerubahan(selisih) {
+  if (selisih === null) return "Sesi pertama";
   if (selisih === 0) return "Tetap";
   return selisih < 0 ? `${ikon("turun")}Turun ${angka(-selisih)}` : `${ikon("naik")}Naik ${angka(selisih)}`;
 }

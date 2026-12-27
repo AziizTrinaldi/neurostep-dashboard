@@ -2,7 +2,7 @@
 
 const LOGO = `<svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#93406A"/><path d="M8 0H11C14 9 8 19 11 28H8A8 8 0 0 1 0 20V8A8 8 0 0 1 8 0Z" fill="#DB6534"/></svg>`;
 
-function bilahAtas(halaman) {
+function bilahAtas({ halaman, p }) {
   const isi = halaman === "beranda" ? `
       <button data-gulir="cara-kerja">Cara kerja</button>
       <a href="#daftar">Pasien</a>` : `
@@ -11,18 +11,19 @@ function bilahAtas(halaman) {
         <input type="search" placeholder="Cari pasien" aria-label="Cari pasien" role="combobox" aria-expanded="false" aria-controls="hasil-cari" autocomplete="off" title="Tekan / untuk mencari">
         <ul id="hasil-cari" role="listbox" hidden></ul>
       </div>
-      <button data-panduan>Panduan</button>`;
+      <button data-panduan>Panduan</button>
+      <a class="sesi-baru" href="#sesi${p ? `/${p.id}` : ""}"${halaman === "sesi" ? ' aria-current="page"' : ""}>Sesi baru</a>`;
   return `
     <header class="bilah">
       <a class="merek" href="#beranda" title="Tentang NEUROSTEP">${LOGO}NEUROSTEP</a>
       ${isi}
-      <span class="contoh">Data contoh</span>
+      <span class="contoh">${halaman === "sesi" ? "Simulasi" : "Data contoh"}</span>
     </header>`;
 }
 
 function isiPencarian(kotak) {
   const kata = kotak.value.trim().toLowerCase();
-  const cocok = URUTAN_PASIEN.filter(p => p.nama.toLowerCase().includes(kata));
+  const cocok = urutanPasien().filter(p => p.nama.toLowerCase().includes(kata));
   const hasil = document.getElementById("hasil-cari");
   hasil.innerHTML = cocok.length
     ? cocok.map((p, i) => `<li role="option" id="cari-${i}" aria-selected="${i === 0}"><a tabindex="-1" href="#pasien/${p.id}">${p.nama}<span>${perluDiperhatikan(p) ? "Perlu diperhatikan" : ""}</span></a></li>`).join("")
