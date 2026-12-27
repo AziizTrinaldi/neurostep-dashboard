@@ -24,9 +24,11 @@ function bagianTahap(p, tahap, bisaDiubah) {
     ? `<label><input type="radio" name="tahap" value="${n}"${n === tahap ? " checked" : ""}><span>${n}</span></label>`
     : `<span${n === tahap ? ' class="terpilih"' : ""}>${n}</span>`).join("");
   return `
-    <section>
-      <h2>Perkiraan tahap</h2>
-      <p class="catatan">${tahap === p.tahap ? "Brunnstrom, dari data sensor" : `Diubah dari perkiraan tahap ${p.tahap}`}</p>
+    <section class="bagian-tahap">
+      <div>
+        <h2>Perkiraan tahap</h2>
+        <p class="redup">${tahap === p.tahap ? "Brunnstrom, dari data sensor" : `Diubah dari perkiraan tahap ${p.tahap}`}</p>
+      </div>
       <div class="tahap" ${bisaDiubah ? 'role="radiogroup" aria-label="Tahap Brunnstrom"' : `role="img" aria-label="Brunnstrom tahap ${tahap}"`}>${pilihan}</div>
     </section>`;
 }
@@ -36,7 +38,7 @@ function daftarLatihan(u) {
     <ul class="latihan">
       ${u.latihan.map(l => `<li><b>${aman(l.nama)}</b><span>${aman(l.takaran)}</span></li>`).join("")}
     </ul>
-    <div class="tombol">
+    <div class="tombol keputusan">
       ${u.disetujui ? "" : '<button class="utama" data-aksi="setujui">Setujui</button>'}
       <button data-aksi="ubah">Ubah</button>
     </div>`;
@@ -53,7 +55,7 @@ function formLatihan() {
         </li>`).join("")}
     </ul>
     <button class="tambah" data-aksi="tambah">Tambah latihan</button>
-    <div class="tombol">
+    <div class="tombol keputusan">
       <button class="utama" data-aksi="simpan">Simpan dan setujui</button>
       <button data-aksi="batal">Batal</button>
       <span class="pesan" role="alert"></span>
@@ -64,19 +66,18 @@ function halamanLatihan(p) {
   const u = USULAN[p.id];
   const judul = isian ? "Ubah usulan latihan"
     : u.disetujui ? "Usulan latihan sudah disetujui." : "Usulan latihan belum disetujui.";
-  return `
-    ${kepalaPasien(p, "latihan")}
-    <main class="lembar"><div class="dalam">
-      <p class="kesimpulan" tabindex="-1">${judul}</p>
-      <div class="isi" data-pasien="${p.id}">
-        ${bagianTahap(p, isian ? isian.tahap : u.tahap, Boolean(isian))}
-        <section>
-          <h2>Usulan latihan</h2>
-          <p class="catatan">5 hari seminggu, didampingi fisioterapis</p>
-          ${isian ? formLatihan() : daftarLatihan(u)}
-        </section>
-      </div>
-    </div></main>`;
+  const berikutnya = pasienBerikutnya(p);
+  const lanjut = !u.disetujui || isian ? null
+    : berikutnya ? [`#pasien/${berikutnya.id}`, `Pasien berikutnya: ${berikutnya.nama}`]
+    : ["#daftar", "Semua selesai, kembali ke daftar"];
+  return kerangkaPasien(p, "latihan", `
+    <p class="kesimpulan" tabindex="-1">${u.disetujui && !isian ? '<svg class="cap" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><path d="m9.500 16.500 4.500 4.500L23 11.500"/></svg>' : ""}${judul}</p>
+    <div data-pasien="${p.id}">
+      ${bagianTahap(p, isian ? isian.tahap : u.tahap, Boolean(isian))}
+      <h2>Usulan latihan</h2>
+      <p class="redup">5 hari seminggu, didampingi fisioterapis</p>
+      ${isian ? formLatihan() : daftarLatihan(u)}
+    </div>`, { lanjut });
 }
 
 // Simpan dulu yang sudah diketik sebelum halaman digambar ulang.

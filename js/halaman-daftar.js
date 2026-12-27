@@ -1,4 +1,16 @@
-// Halaman daftar pasien. Yang perlu diperhatikan tampil paling atas.
+// Halaman daftar pasien. Yang perlu diperhatikan tampil paling atas dan paling besar.
+
+const IKON = {
+  turun: "M6 1.5v9M2 6.5l4 4 4-4",
+  naik: "M6 10.5v-9M2 5.5l4-4 4 4",
+  buka: "M4 1.5 8.500 6 4 10.5",
+  kembali: "M8 1.5 3.500 6 8 10.5",
+  centang: "M1.500 6.500 4.500 9.500 10.500 3"
+};
+
+function ikon(nama) {
+  return `<svg class="ikon" viewBox="0 0 12 12" aria-hidden="true"><path d="${IKON[nama]}"/></svg>`;
+}
 
 // Selisih kecepatan sesi terakhir dengan sesi sebelumnya, dalam m/s.
 function perubahan(p) {
@@ -11,51 +23,70 @@ function perluDiperhatikan(p) {
   return perubahan(p) < 0;
 }
 
+// Urutan pasien di daftar. Dipakai juga oleh tombol pindah pasien.
+const URUTAN_PASIEN = [...PASIEN.filter(perluDiperhatikan), ...PASIEN.filter(p => !perluDiperhatikan(p))];
+
+// Pasien berikutnya yang usulan latihannya belum disetujui.
+function pasienBerikutnya(p) {
+  const i = URUTAN_PASIEN.indexOf(p);
+  return [...URUTAN_PASIEN.slice(i + 1), ...URUTAN_PASIEN.slice(0, i)].find(q => !USULAN[q.id].disetujui);
+}
+
 function teksPerubahan(selisih) {
   if (selisih === 0) return "Tetap";
-  const turun = selisih < 0;
+  return selisih < 0 ? `${ikon("turun")}Turun ${angka(-selisih)}` : `${ikon("naik")}Naik ${angka(selisih)}`;
+}
+
+function teksStatus(p) {
+  return USULAN[p.id].disetujui ? `${ikon("centang")}Disetujui` : "Belum disetujui";
+}
+
+function kartuPasien(p) {
   return `
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${turun ? "M6 1.5v9M2 6.5l4 4 4-4" : "M6 10.5v-9M2 5.5l4-4 4 4"}"/></svg>
-    ${turun ? "Turun" : "Naik"} ${angka(Math.abs(selisih))}`;
+    <a class="kartu" href="#pasien/${p.id}">
+      <div>
+        <span class="nama">${p.nama}</span>
+        <span class="redup">${p.umur} tahun, lemah di sisi ${p.sisiLemah}</span>
+        <span class="hasil">${angka(p.kecepatan[p.kecepatan.length - 1])} m/s</span>
+        <span class="turun">${teksPerubahan(perubahan(p))} dari sesi lalu</span>
+        <span class="redup">Latihan: ${teksStatus(p).replace(/^Belum/, "belum")}</span>
+      </div>
+      ${panggung(p.beban.kiri, { kelas: "kecil" })}
+    </a>`;
 }
 
 function barisPasien(p) {
   return `
     <tr>
-      <th scope="row"><a href="#pasien/${p.id}"><span>${p.nama}</span></a></th>
+      <th scope="row"><a href="#pasien/${p.id}"><span class="nama">${p.nama}</span></a></th>
       <td>${p.sisiLemah === "kiri" ? "Kiri" : "Kanan"}</td>
       <td>${p.tanggal}</td>
+      <td><span class="batang">${p.beban.kiri}<i><i style="width:${p.beban.kiri}%"></i></i>${p.beban.kanan}</span></td>
       <td>${angka(p.kecepatan[p.kecepatan.length - 1])} m/s</td>
       <td>${teksPerubahan(perubahan(p))}</td>
+      <td>${teksStatus(p)}${ikon("buka")}</td>
     </tr>`;
-}
-
-function kelompok(judul, daftar, kelas) {
-  if (daftar.length === 0) return "";
-  return `
-    <tbody class="${kelas}">
-      <tr class="judul"><th colspan="5" scope="rowgroup">${judul}</th></tr>
-      ${daftar.map(barisPasien).join("")}
-    </tbody>`;
 }
 
 function halamanDaftar() {
   const perlu = PASIEN.filter(perluDiperhatikan);
   const lain = PASIEN.filter(p => !perluDiperhatikan(p));
-  const kesimpulan = perlu.length
-    ? `${perlu.length} dari ${PASIEN.length} pasien perlu diperhatikan karena kecepatannya turun.`
-    : "Tidak ada pasien yang kecepatannya turun.";
   return `
-    <h1 class="judul-halaman">Daftar pasien</h1>
-    <main class="lembar penuh"><div class="dalam">
-      <p class="kesimpulan">${kesimpulan}</p>
+    <main class="halaman-daftar"><div class="dalam">
+      <h1>${perlu.length ? `${perlu.length} pasien perlu diperhatikan` : "Tidak ada pasien yang menurun"}</h1>
+      ${perlu.length ? "<p class=\"redup\">Kecepatan jalannya turun dari sesi sebelumnya.</p>" : ""}
+      <div class="prioritas">${perlu.map(kartuPasien).join("")}</div>
+      <h2>Pasien lain</h2>
       <table class="daftar">
         <thead><tr>
-          <th scope="col">Pasien</th><th scope="col">Sisi lemah</th><th scope="col">Sesi terakhir</th>
-          <th scope="col">Kecepatan</th><th scope="col">Dari sesi sebelumnya</th>
+          <th scope="col">Nama</th><th scope="col">Sisi lemah</th><th scope="col">Sesi terakhir</th><th scope="col">Beban kiri dan kanan (%)</th>
+          <th scope="col">Kecepatan</th><th scope="col">Dari sesi lalu</th><th scope="col">Latihan</th>
         </tr></thead>
-        ${kelompok("Perlu diperhatikan", perlu, "perlu")}
-        ${kelompok("Pasien lain", lain, "")}
+        <tbody>${lain.map(barisPasien).join("")}</tbody>
       </table>
     </div></main>`;
+}
+
+function pasangDaftar() {
+  document.querySelectorAll(".kartu .panggung").forEach(el => pasangPanggung(el, 50));
 }

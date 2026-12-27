@@ -1,26 +1,31 @@
 // Menentukan halaman yang tampil dari alamat, dan mengatur perpindahannya.
-// index.html             daftar pasien
+// index.html             halaman pembuka
+// index.html#daftar      daftar pasien
 // index.html#pasien/1    halaman satu pasien, bisa ditambah /latihan atau /sensor
 
-const URUTAN = ["daftar", "ringkasan", "latihan", "sensor"];
+const HALAMAN = {
+  beranda: { isi: halamanBeranda, pasang: pasangBeranda },
+  daftar: { isi: halamanDaftar, pasang: pasangDaftar },
+  ringkasan: { isi: halamanPasien, pasang: pasangPasien },
+  latihan: { isi: halamanLatihan, pasang: pasangPasien },
+  sensor: { isi: halamanSensor, pasang: pasangPasien }
+};
 
 function bacaAlamat() {
   const [bagian, id, sub] = location.hash.slice(1).split("/");
   const p = bagian === "pasien" && PASIEN.find(orang => orang.id === Number(id));
-  if (!p) return { halaman: "daftar" };
-  return { p, halaman: sub === "latihan" || sub === "sensor" ? sub : "ringkasan" };
+  if (p) return { p, halaman: sub === "latihan" || sub === "sensor" ? sub : "ringkasan" };
+  return { halaman: bagian === "daftar" ? "daftar" : "beranda" };
 }
 
 function tampilkan() {
-  const { p, halaman } = bacaAlamat();
-  const isi = {
-    daftar: () => halamanDaftar(),
-    ringkasan: () => halamanPasien(p),
-    latihan: () => halamanLatihan(p),
-    sensor: () => halamanSensor(p)
-  };
-  document.getElementById("halaman").innerHTML = isi[halaman]();
-  document.title = `${p ? p.nama : "Daftar pasien"}, NEUROSTEP`;
+  const alamat = bacaAlamat();
+  const { p, halaman } = alamat;
+  document.body.dataset.halaman = halaman;
+  document.getElementById("halaman").innerHTML = bilahAtas(halaman) + HALAMAN[halaman].isi(p);
+  HALAMAN[halaman].pasang(p);
+  tampilkanPanduan(alamat);
+  document.title = p ? `${p.nama}, NEUROSTEP` : halaman === "daftar" ? "Daftar pasien, NEUROSTEP" : "NEUROSTEP";
 }
 
 // Mengganti tampilan dengan transisi singkat. arah: "maju", "mundur", atau "diam".
@@ -33,25 +38,31 @@ function gantiTampilan(arah, ganti) {
   document.startViewTransition(ganti).ready.catch(() => {});
 }
 
-// Nama di daftar "berpindah" menjadi judul halaman pasien, dan sebaliknya.
-function tandaiNama(p) {
-  document.querySelectorAll(".daftar a").forEach(a => {
-    const cocok = p && a.hash === `#pasien/${p.id}`;
-    a.firstElementChild.style.viewTransitionName = cocok ? "nama" : ""; // hanya satu nama pada satu waktu
-  });
+// Nama dan panggung di daftar "berpindah" ke halaman pasien, dan sebaliknya.
+// Dari halaman pembuka, panggungnya berpindah ke kartu pertama.
+function tandai({ p, halaman }) {
+  document.querySelectorAll(".prioritas .panggung, .halaman-daftar .nama").forEach(el => { el.style.viewTransitionName = ""; });
+  const tautan = p ? document.querySelector(`.halaman-daftar a[href="#pasien/${p.id}"]`)
+    : halaman === "beranda" ? document.querySelector(".kartu") : null;
+  if (!tautan) return;
+  if (p) tautan.querySelector(".nama").style.viewTransitionName = "nama";
+  const kecil = tautan.querySelector(".panggung");
+  if (kecil) kecil.style.viewTransitionName = "panggung";
 }
 
+const URUTAN = ["beranda", "daftar", "ringkasan", "latihan", "sensor"];
 let sekarang = bacaAlamat();
 
 addEventListener("hashchange", () => {
   const sebelum = sekarang;
   sekarang = bacaAlamat();
   isian = null; // pindah halaman membatalkan perubahan yang belum disimpan
-  tandaiNama(sekarang.p);
-  const maju = URUTAN.indexOf(sekarang.halaman) >= URUTAN.indexOf(sebelum.halaman);
-  gantiTampilan(maju ? "maju" : "mundur", () => {
+  const beda = URUTAN.indexOf(sekarang.halaman) - URUTAN.indexOf(sebelum.halaman)
+    || URUTAN_PASIEN.indexOf(sekarang.p) - URUTAN_PASIEN.indexOf(sebelum.p);
+  tandai(sekarang);
+  gantiTampilan(beda < 0 ? "mundur" : "maju", () => {
     tampilkan();
-    tandaiNama(sebelum.p);
+    tandai(sebelum);
     scrollTo(0, 0);
   });
 });
