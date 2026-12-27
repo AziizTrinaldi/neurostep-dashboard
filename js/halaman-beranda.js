@@ -16,12 +16,19 @@ function halamanBeranda() {
     <main class="beranda">
       <section class="pembuka">
         <div class="dalam">
-          <h1>Lihat kaki mana yang bekerja lebih keras.</h1>
-          <p>NEUROSTEP adalah sandal pintar untuk memantau cara berjalan pasien pascastroke. Sensornya membaca setiap langkah, lalu website ini merangkumnya untuk fisioterapis.</p>
-          <div class="tombol">
-            <a class="utama" href="#daftar" data-mulai-panduan>Mulai dengan panduan</a>
-            <a href="#daftar">Langsung ke daftar pasien</a>
+          <div>
+            <h1>Lihat kaki mana yang bekerja lebih keras.</h1>
+            <p>NEUROSTEP adalah sandal pintar untuk memantau cara berjalan pasien pascastroke. Sensornya membaca setiap langkah, lalu website ini merangkumnya untuk fisioterapis.</p>
+            <div class="tombol">
+              <a class="utama" href="#daftar" data-mulai-panduan>Mulai dengan panduan</a>
+              <a href="#daftar">Langsung ke daftar pasien</a>
+            </div>
           </div>
+          <ol class="pakai" aria-label="Cara pakai">
+            <li><b>Pilih pasien</b><span>Yang hasilnya menurun tampil paling atas.</span></li>
+            <li><b>Baca kesimpulan</b><span>Satu kalimat dulu, lalu angkanya.</span></li>
+            <li><b>Setujui latihan</b><span>Atau ubah kalau belum cocok.</span></li>
+          </ol>
         </div>
         ${panggung(38, { titik: "contoh", kelas: "besar geser", isi: penggeser })}
       </section>
