@@ -67,7 +67,7 @@ function bagianCaraBerjalan(p) {
   return `
     <table class="cara-berjalan">
       <thead><tr>
-        <th scope="col">Cara berjalan</th><th scope="col">Hasil</th><td></td>
+        <th scope="col">Parameter berjalan</th><th scope="col">Hasil</th><td></td>
         <th scope="col"><i class="kunci"></i>Normal</th>
       </tr></thead>
       <tbody>
@@ -95,7 +95,7 @@ function bagianKemajuan(data) {
 
   return `
     <div class="grafik">
-      <h2>Kemajuan kecepatan (m/s)</h2>
+      <h2>Kecepatan per sesi (m/s)</h2>
       <svg viewBox="0 0 735 156" role="img" aria-label="Kecepatan tiap sesi dalam m/s: ${data.map(angka).join("; ")}. Normal ${angka(NORMAL.kecepatan[0])} sampai ${angka(NORMAL.kecepatan[1])}.">
         <rect class="pita" x="36" y="${y(NORMAL.kecepatan[1])}" width="699" height="${y(NORMAL.kecepatan[0]) - y(NORMAL.kecepatan[1])}" rx="3"/>
         <text class="nama-pita" x="46" y="22.5">Normal</text>
@@ -114,5 +114,5 @@ function halamanPasien(p) {
   return kerangkaPasien(p, "ringkasan", `
     <p class="kesimpulan">${p.kesimpulan}</p>
     ${bagianCaraBerjalan(p)}
-    ${bagianKemajuan(p.kecepatan)}`, { lanjut: [`#pasien/${p.id}/latihan`, "Lanjut ke latihan"] });
+    ${bagianKemajuan(p.kecepatan)}`, { lanjut: [`#pasien/${p.id}/latihan`, "Lihat latihan"] });
 }

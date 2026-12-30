@@ -13,9 +13,9 @@ function halamanSensor(p) {
     <th scope="col"><i class="warna kanan"></i>Kanan</th>`;
   return kerangkaPasien(p, "sensor", `
     <h2>Sensor tekanan</h2>
-    <p class="redup">Angka di gambar telapak adalah persen dari seluruh beban. Makin gelap, makin besar.</p>
+    <p class="redup">Persentase beban di 16 titik telapak</p>
     <h2 class="berjarak">Sensor gerak</h2>
-    <p class="redup">Nilai tertinggi di sesi terakhir.</p>
+    <p class="redup">Nilai tertinggi sesi terakhir</p>
     <table class="gerak">
       <thead>
         <tr><td></td><th colspan="2" scope="colgroup">Kecepatan sudut (°/s)</th><th colspan="2" scope="colgroup">Percepatan (m/s²)</th></tr>
@@ -31,5 +31,5 @@ function halamanSensor(p) {
         ${baris("Betis", p.gerak.betis)}
         ${baris("Punggung kaki", p.gerak.punggungKaki)}
       </tbody>
-    </table>`, { titik: p.tekanan, lanjut: [`#pasien/${p.id}/latihan`, "Lanjut ke latihan"] });
+    </table>`, { titik: p.tekanan, lanjut: [`#pasien/${p.id}/latihan`, "Lihat latihan"] });
 }

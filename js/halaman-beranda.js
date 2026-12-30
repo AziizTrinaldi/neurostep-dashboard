@@ -1,8 +1,8 @@
 // Halaman pembuka: menjelaskan NEUROSTEP, lalu mengantar ke daftar pasien.
 
 function kalimatBeban(kiri) {
-  if (Math.abs(kiri - 50) <= 4) return "Beban kedua kaki hampir sama.";
-  return `Beban lebih banyak di kaki ${kiri > 50 ? "kiri" : "kanan"}.`;
+  if (Math.abs(kiri - 50) <= 4) return "Beban seimbang";
+  return `Beban dominan: ${kiri > 50 ? "kiri" : "kanan"}`;
 }
 
 function halamanBeranda() {
@@ -17,17 +17,18 @@ function halamanBeranda() {
       <section class="pembuka">
         <div class="dalam">
           <div>
-            <h1>Lihat kaki mana yang bekerja lebih keras.</h1>
-            <p>NEUROSTEP adalah sandal pintar untuk memantau cara berjalan pasien pascastroke. Sensornya membaca setiap langkah, lalu website ini merangkumnya untuk fisioterapis.</p>
+            <h1>Pantau cara berjalan pasien pascastroke</h1>
+            <p>Sandal pintar dengan 7 sensor gerak dan 16 sensor tekanan.</p>
             <div class="tombol">
-              <a class="utama" href="#daftar" data-mulai-panduan>Mulai dengan panduan</a>
-              <a href="#daftar">Langsung ke daftar pasien</a>
+              <a class="utama" href="#daftar" data-mulai-panduan>Mulai</a>
+              <a href="#daftar">Daftar pasien</a>
             </div>
           </div>
           <ol class="pakai" aria-label="Cara pakai">
-            <li><b>Pilih pasien</b><span>Yang hasilnya menurun tampil paling atas.</span></li>
-            <li><b>Baca kesimpulan</b><span>Satu kalimat dulu, lalu angkanya.</span></li>
-            <li><b>Setujui latihan</b><span>Atau ubah kalau belum cocok.</span></li>
+            <li>Pilih pasien</li>
+            <li>Rekam sesi</li>
+            <li>Lihat hasil</li>
+            <li>Setujui latihan</li>
           </ol>
         </div>
         ${panggung(38, { titik: "contoh", kelas: "besar geser", isi: penggeser })}
@@ -44,20 +45,20 @@ function halamanBeranda() {
           <text x="528" y="815">Telapak</text>
         </svg>
         <div>
-          <h2>Dari langkah ke keputusan</h2>
+          <h2>Cara kerja</h2>
           <ol>
-            <li><h3>Sandal merekam</h3><p>7 sensor gerak dan 16 sensor tekanan mencatat cara pasien berjalan selama latihan.</p></li>
-            <li><h3>Website merangkum</h3><p>Hasilnya jadi satu kalimat yang mudah dibaca, beberapa angka, dan perkiraan tahap pemulihan.</p></li>
-            <li><h3>Fisioterapis memutuskan</h3><p>Usulan latihan baru dipakai setelah disetujui atau diubah tenaga medis.</p></li>
+            <li><h3>Rekam</h3><p>Sensor mencatat gerak dan tekanan kaki.</p></li>
+            <li><h3>Analisis</h3><p>Sistem menghitung beban, kecepatan, dan tahap pemulihan.</p></li>
+            <li><h3>Persetujuan</h3><p>Tenaga medis menyetujui atau mengubah latihan.</p></li>
           </ol>
         </div>
       </section>
 
       <section class="penutup">
-        <h2>${perlu.length} pasien perlu diperhatikan. Mulai dari sini.</h2>
+        <h2>Perlu diperhatikan</h2>
         <ul>${perlu.map(p => `<li><a href="#pasien/${p.id}">${p.nama}</a><span>Kecepatan turun ${angka(Math.abs(perubahan(p)))} m/s</span></li>`).join("")}</ul>
-        <div class="tombol"><a href="#daftar">Lihat semua pasien</a></div>
-        <p class="kaki-halaman">Semua data di sini adalah contoh. Alatnya masih dikembangkan.</p>
+        <div class="tombol"><a href="#daftar">Semua pasien</a></div>
+        <p class="kaki-halaman">Data contoh. Alat masih dikembangkan.</p>
       </section>
     </main>`;
 }

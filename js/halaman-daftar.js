@@ -53,7 +53,7 @@ function kartuPasien(p) {
         <span class="nama">${p.nama}</span>
         <span class="redup">${p.umur} tahun, lemah di sisi ${p.sisiLemah}</span>
         <span class="hasil">${angka(p.kecepatan[p.kecepatan.length - 1])} m/s</span>
-        <span class="turun">${teksPerubahan(perubahan(p))} dari sesi lalu</span>
+        <span class="turun">${teksPerubahan(perubahan(p))}</span>
         <span class="redup">Latihan: ${teksStatus(p).replace(/^Belum/, "belum")}</span>
       </div>
       ${panggung(p.beban.kiri, { kelas: "kecil" })}
@@ -78,13 +78,13 @@ function halamanDaftar() {
   const lain = PASIEN.filter(p => !perluDiperhatikan(p));
   return `
     <main class="halaman-daftar"><div class="dalam">
-      <h1>${perlu.length ? `${perlu.length} pasien perlu diperhatikan` : "Tidak ada pasien yang menurun"}</h1>
-      ${perlu.length ? "<p class=\"redup\">Kecepatan jalannya turun dari sesi sebelumnya.</p>" : ""}
+      <h1>Daftar pasien</h1>
+      ${perlu.length ? `<h2>Perlu diperhatikan <span class="redup">Kecepatan turun dari sesi lalu</span></h2>` : ""}
       <div class="prioritas">${perlu.map(kartuPasien).join("")}</div>
       <h2>Pasien lain</h2>
       <table class="daftar">
         <thead><tr>
-          <th scope="col">Nama</th><th scope="col">Sisi lemah</th><th scope="col">Sesi terakhir</th><th scope="col">Beban kiri dan kanan (%)</th>
+          <th scope="col">Nama</th><th scope="col">Sisi lemah</th><th scope="col">Sesi terakhir</th><th scope="col">Beban kiri/kanan (%)</th>
           <th scope="col">Kecepatan</th><th scope="col">Dari sesi lalu</th><th scope="col">Latihan</th>
         </tr></thead>
         <tbody>${lain.map(barisPasien).join("")}</tbody>

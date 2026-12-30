@@ -82,12 +82,9 @@ async function ambilHasil(p) {
 
 function buatKesimpulan(p) {
   const selisih = perubahan(p);
-  const seimbang = Math.abs(p.beban.kiri - 50) <= 4;
-  const beban = seimbang ? "beban kedua kaki hampir sama" : `beban masih lebih banyak di kaki ${p.beban.kiri > 50 ? "kiri" : "kanan"}`;
-  if (selisih === null) return `Ini sesi pertama, dan ${beban.replace("masih ", "")}.`;
-  if (selisih > 0) return `Jalannya membaik, ${seimbang ? "dan" : "tapi"} ${beban}.`;
-  if (selisih < 0) return `Kecepatannya turun dari sesi lalu, dan ${beban}.`;
-  return `Kecepatannya sama dengan sesi lalu, dan ${beban}.`;
+  const arah = selisih === null ? "Sesi pertama" : selisih > 0 ? "Membaik" : selisih < 0 ? "Menurun" : "Tetap";
+  const beban = Math.abs(p.beban.kiri - 50) <= 4 ? "beban hampir seimbang" : `beban dominan di kaki ${p.beban.kiri > 50 ? "kiri" : "kanan"}`;
+  return `${arah}, ${beban}`;
 }
 
 // Menambahkan hasil ke pasien. Pasien baru masuk ke daftar setelah punya satu sesi.
@@ -108,7 +105,7 @@ function simpanSesi(p, hasil) {
 
 function langkahPasien() {
   return {
-    judul: "Siapa yang akan berjalan?",
+    judul: "Pilih pasien",
     kiri: `
       <ul class="pilih-pasien">
         ${urutanPasien().map(p => `<li><button data-sesi="pilih" data-id="${p.id}"><b>${p.nama}</b><span>Lemah di sisi ${p.sisiLemah}</span><span>Sesi ke-${p.kecepatan.length + 1}</span>${ikon("buka")}</button></li>`).join("")}
@@ -131,13 +128,13 @@ function langkahPasien() {
 
 function langkahAlat() {
   return {
-    judul: "Pasang alatnya, lalu sambungkan.",
+    judul: "Pasang alat",
     kiri: `
       <ol class="pasang">
-        <li>Lingkarkan sabuk di pinggang.</li>
-        <li>Kencangkan tali di tengah paha dan tengah betis, kiri dan kanan.</li>
-        <li>Pakaikan sandal, lalu kunci buckle-nya.</li>
-        <li>Nyalakan alat, lalu klik Sambungkan.</li>
+        <li>Sabuk di pinggang</li>
+        <li>Tali di tengah paha dan betis, kiri dan kanan</li>
+        <li>Sandal di kedua kaki, lalu kunci</li>
+        <li>Nyalakan alat</li>
       </ol>
       <div class="tombol keputusan">
         <button class="utama" data-sesi="sambungkan">Sambungkan</button>
@@ -150,9 +147,9 @@ function langkahAlat() {
 function langkahSensor() {
   const sel = i => `<i class="lampu" data-gerak="${i}"></i>`;
   return {
-    judul: "Mengecek 23 sensor.",
+    judul: "Mengecek sensor…",
     kiri: `
-      <p class="redup">Minta pasien berdiri diam sebentar.</p>
+      <p class="redup">Pasien berdiri diam.</p>
       <table class="gerak cek">
         <thead><tr><th scope="col">Sensor gerak</th><th scope="col"><i class="warna kiri"></i>Kiri</th><th scope="col"><i class="warna kanan"></i>Kanan</th></tr></thead>
         <tbody>
@@ -170,9 +167,9 @@ function langkahSensor() {
 
 function langkahRekam() {
   return {
-    judul: "Siap merekam.",
+    judul: "Siap merekam",
     kiri: `
-      <p class="redup">Minta pasien berjalan seperti biasa. Dampingi selama berjalan.</p>
+      <p class="redup">Pasien berjalan biasa dan tetap didampingi.</p>
       <dl class="rekaman">
         <div><dt>Waktu</dt><dd data-waktu>0:00</dd></div>
         <div><dt>Langkah</dt><dd data-langkah>0</dd></div>
@@ -262,12 +259,12 @@ async function jalankanCek() {
   if (!masih()) return;
   const judul = document.querySelector(".kesimpulan");
   if (gagal.length) {
-    judul.textContent = `${gagal.join(", ")} belum terbaca.`;
-    document.querySelector(".pesan").textContent = "Kencangkan talinya, lalu cek lagi.";
+    judul.textContent = `${gagal.join(", ")} belum terbaca`;
+    document.querySelector(".pesan").textContent = "Kencangkan tali, lalu cek lagi.";
     document.querySelector('[data-sesi="cek"]').hidden = false;
   } else {
-    judul.textContent = "Semua sensor terbaca.";
-    tampilkanLanjut("Lanjut merekam", "lanjut");
+    judul.textContent = "Semua sensor siap";
+    tampilkanLanjut("Rekam sesi", "lanjut");
   }
 }
 
@@ -275,7 +272,7 @@ function jalankanRekaman(tombol) {
   const mulai = Date.now();
   let langkah = 0;
   tombol.remove();
-  document.querySelector(".kesimpulan").textContent = "Sedang merekam.";
+  document.querySelector(".kesimpulan").textContent = "Merekam";
   document.querySelector(".belah > .panggung").classList.add("merekam");
   const jam = setInterval(() => {
     const detik = Math.floor((Date.now() - mulai) / 1000);
@@ -294,7 +291,7 @@ async function selesaikanRekaman(tombol) {
   sesi.berhenti();
   tombol.disabled = true;
   tombol.textContent = "Mengolah hasil…";
-  document.querySelector(".kesimpulan").textContent = "Mengolah hasil.";
+  document.querySelector(".kesimpulan").textContent = "Mengolah hasil";
   const hasil = await ambilHasil(sesi.p);
   if (sesi !== ini) return;
   simpanSesi(sesi.p, hasil);

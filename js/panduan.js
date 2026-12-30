@@ -3,12 +3,12 @@
 let panduanAktif = false;
 
 function langkahPanduan({ p, halaman }) {
-  if (halaman === "daftar") return { ke: 1, teks: "Mulai dari pasien yang hasilnya menurun. Klik kartunya.", sorot: ".kartu:first-child" };
-  if (halaman === "ringkasan") return { ke: 2, teks: "Baca kalimat ini dulu, lalu lanjut ke latihan.", sorot: ".kesimpulan, .lanjut" };
-  if (halaman === "sensor") return { ke: 2, teks: "Ini rincian tiap sensor. Kalau sudah cukup, lanjut ke latihan.", sorot: ".lanjut" };
-  if (halaman === "latihan" && isian) return { ke: 3, teks: "Ubah seperlunya, lalu simpan.", sorot: ".keputusan" };
-  if (halaman === "latihan" && !USULAN[p.id].disetujui) return { ke: 3, teks: "Cek usulan latihannya. Setujui, atau ubah kalau belum cocok.", sorot: ".keputusan" };
-  if (halaman === "latihan") return { ke: 4, teks: "Selesai untuk pasien ini. Lanjut ke pasien berikutnya.", sorot: ".lanjut" };
+  if (halaman === "daftar") return { ke: 1, teks: "Pilih pasien yang perlu diperhatikan.", sorot: ".kartu:first-child" };
+  if (halaman === "ringkasan") return { ke: 2, teks: "Lihat hasilnya, lalu buka latihan.", sorot: ".kesimpulan, .lanjut" };
+  if (halaman === "sensor") return { ke: 2, teks: "Rincian tiap sensor.", sorot: ".lanjut" };
+  if (halaman === "latihan" && isian) return { ke: 3, teks: "Ubah, lalu simpan.", sorot: ".keputusan" };
+  if (halaman === "latihan" && !USULAN[p.id].disetujui) return { ke: 3, teks: "Setujui atau ubah latihan.", sorot: ".keputusan" };
+  if (halaman === "latihan") return { ke: 4, teks: "Lanjut ke pasien berikutnya.", sorot: ".lanjut" };
   return null;
 }
 
