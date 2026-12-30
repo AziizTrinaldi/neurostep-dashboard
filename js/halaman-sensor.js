@@ -13,7 +13,7 @@ function halamanSensor(p) {
     <th scope="col"><i class="warna kanan"></i>Kanan</th>`;
   return kerangkaPasien(p, "sensor", `
     <h2>Sensor tekanan</h2>
-    <p class="redup">Persentase beban di 16 titik telapak</p>
+    <p class="redup">% dari jumlah pembacaan 16 sensor</p>
     <h2 class="berjarak">Sensor gerak</h2>
     <p class="redup">Nilai tertinggi sesi terakhir</p>
     <table class="gerak">

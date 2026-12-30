@@ -31,9 +31,11 @@ const LATIHAN = {
 
 // kecepatan: hasil tiap sesi, dari sesi pertama sampai sesi terakhir.
 // tahap:     perkiraan tahap Brunnstrom (3, 4, atau 5).
-// tekanan:   persen dari seluruh beban di 8 titik tiap kaki. Jumlahnya harus sama dengan beban.
+// beban:     persen = jumlah pembacaan 8 FSR satu kaki / jumlah pembacaan 16 FSR x 100.
+// tekanan:   pembacaan tiap FSR, dalam persen yang sama. Jumlah 8 titik harus sama dengan beban.
 //            Urutan: ibu jari, pangkal jari dari dalam ke luar (4), tengah sisi luar, tumit (2).
 // gerak:     [kecepatan sudut dalam °/s, percepatan dalam m/s²], nilai tertinggi di sesi terakhir.
+//            Angka contohnya tanpa pengaruh gravitasi. Sensor LSM6DS3 mengirim percepatan dalam g (1 g = 9,81 m/s²).
 const PASIEN = [
   {
     id: 1,
